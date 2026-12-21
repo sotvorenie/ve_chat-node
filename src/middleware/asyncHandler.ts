@@ -1,10 +1,10 @@
-import { type Request, type Response, type NextFunction } from 'express';
+import {type Request, type Response, type NextFunction, type RequestHandler} from 'express';
 import { ZodError } from 'zod';
 
-import { dbException } from "@/httpExceptions.js";
+import { dbException } from "@utils/httpExceptions.js";
 
 export const asyncHandler = (
-    fn: Function,
+    fn: RequestHandler,
 ) => {
     return async (req: Request, res: Response, next: NextFunction) => {
         try {

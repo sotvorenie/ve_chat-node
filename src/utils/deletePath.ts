@@ -1,7 +1,7 @@
 import path from "node:path";
 import fs from "node:fs/promises";
 
-import { BASE_STORAGE_DIR } from "@/config.js";
+import { BASE_STORAGE_DIR } from "@/config/config.js";
 
 export const deletePath = async (
     url: string | undefined | null,

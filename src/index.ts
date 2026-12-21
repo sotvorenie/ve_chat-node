@@ -6,7 +6,7 @@ import morgan from 'morgan';
 
 import {testRouter} from "@routes/test.js";
 
-import {abortedException} from "@/httpExceptions.js";
+import {abortedException} from "@utils/httpExceptions.js";
 
 const app = express();
 const PORT = process.env.PORT;

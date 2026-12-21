@@ -1,8 +1,8 @@
 import {type NextFunction, type Request, type Response} from 'express';
 import jwt from 'jsonwebtoken';
-import {db} from "@/db.js";
+import {db} from "@/config/db.js";
 
-import {jwtException} from "@/httpExceptions.js";
+import {jwtException} from "@utils/httpExceptions.js";
 
 import {userSelect} from "@selects/userSelect.js";
 

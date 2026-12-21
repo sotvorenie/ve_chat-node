@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import {BASE_STORAGE_DIR} from "@/config.js";
+import {BASE_STORAGE_DIR} from "@/config/config.js";
 
 export const createUrl = (
     filePath: string | null,
