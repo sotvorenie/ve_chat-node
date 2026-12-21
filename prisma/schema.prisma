@@ -1,8 +1,78 @@
 generator client {
   provider = "prisma-client"
-  output   = "./src/generated"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+}
+
+enum DocumentType {
+  PDF
+  TXT
+  DOCX
+}
+
+model User {
+  id           Int    @id @default(autoincrement())
+  name         String @db.VarChar(20)
+  login        String @unique @db.VarChar(20)
+  password     String @db.VarChar(255)
+  tokenVersion Int    @default(0) @map("token_version")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  chats Chat[]
+
+  @@map("users")
+}
+
+model Chat {
+  id    Int    @id @default(autoincrement())
+  title String @db.VarChar(255)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  userId Int @map("user_id")
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages Message[]
+
+  @@index([userId, updatedAt])
+  @@map("chats")
+}
+
+model Message {
+  id      Int         @id @default(autoincrement())
+  role    MessageRole
+  content String
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  chatId Int
+
+  chat Chat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+  @@index([chatId, createdAt])
+  @@map("messages")
+}
+
+model Document {
+  id       Int          @id @default(autoincrement())
+  filename String       @db.VarChar(255)
+  url      String       @unique
+  type     DocumentType
+  size     Int
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("documents")
 }

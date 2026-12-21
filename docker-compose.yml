@@ -1,7 +1,7 @@
 services:
   db:
     image: postgres:15
-    container_name: vemusic_db
+    container_name: vechat_db
     restart: always
     environment:
       POSTGRES_USER: ${DATABASE_USER}
@@ -13,4 +13,4 @@ services:
       - app_postgres_data:/var/lib/postgresql/data
 
 volumes:
-  postgres_data:
+  app_postgres_data:
