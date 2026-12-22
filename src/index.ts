@@ -5,6 +5,7 @@ import cors from 'cors';
 import morgan from 'morgan';
 
 import {testRouter} from "@routes/test.js";
+import {authRouter} from "@routes/auth/index.js";
 
 import {abortedException} from "@utils/httpExceptions.js";
 
@@ -31,6 +32,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 })
 
 app.use('/api', testRouter)
+app.use('/api/auth', authRouter)
 
 app.listen(Number(PORT), '0.0.0.0', () => {
     console.log(`Сервер запущен на порту ${PORT}`)

@@ -13,18 +13,6 @@ interface Payload {
     tokenVersion?: number
 }
 
-export const createJWTToken = (
-    userId: number,
-    tokenVersion: number,
-) => {
-    const expiresIn = 60 * 60 * 24 * 7
-    const payload = {
-        sub: String(userId),
-        tokenVersion,
-    }
-    return jwt.sign(payload, SECRET_KEY, {expiresIn})
-}
-
 export const getUser = (
     required: boolean = true,
 ) => {
