@@ -55,4 +55,17 @@ export const AuthService = {
 
         return userWithoutPassword
     },
+
+    async logOutAll(
+      userId: number,
+    ) {
+        await db.user.update({
+            where: {
+                id: userId,
+            },
+            data: {
+                tokenVersion: {increment: 1},
+            },
+        })
+    },
 }

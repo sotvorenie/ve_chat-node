@@ -30,3 +30,9 @@ authRouter.post('/login', asyncHandler(async (req: Request, res: Response) => {
 authRouter.get('/me', getUser(), asyncHandler(async (req: Request, res: Response) => {
     return authResponse(res, req.user!)
 }))
+
+authRouter.post('/logout-all', getUser(), asyncHandler(async (req: Request, res: Response) => {
+    const userId = req.user!.id
+
+    await AuthService.logOutAll(userId)
+}))
