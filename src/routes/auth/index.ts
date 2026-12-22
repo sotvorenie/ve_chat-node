@@ -9,6 +9,8 @@ import {getUser} from "@middleware/auth.js";
 
 import {nameSchema} from "@schemas/nameSchema.js";
 
+import {successResponse} from "@responses/successResponse.js";
+
 export const authRouter = Router();
 
 authRouter.post('/register', asyncHandler(async (req: Request, res: Response) => {
@@ -35,4 +37,6 @@ authRouter.post('/logout-all', getUser(), asyncHandler(async (req: Request, res:
     const userId = req.user!.id
 
     await AuthService.logOutAll(userId)
+
+    successResponse(res)
 }))
