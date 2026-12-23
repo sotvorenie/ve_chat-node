@@ -58,20 +58,33 @@ export const getUser = (
 export const getAdmin = () => {
     return async (req: Request, res: Response, next: NextFunction) => {
         const deny = () => res.status(jwtException.status).json({ detail: jwtException.detail })
+        const pass = () => next()
 
-        const authHeader = req.headers.authorization
-        if (!authHeader?.startsWith('Bearer ')) return deny()
-
-        let response
         try {
-            response = await fetch(`${process.env.VE_ADMIN_URL}/api/check`, {
-                method: 'GET',
-                headers: {'Authorization': authHeader}
+            const authHeader = req.headers.authorization
+            if (!authHeader?.startsWith('Bearer ')) return deny()
+
+            const token = authHeader.slice('Bearer '.length)
+            let payload: Payload
+            try {
+                payload = jwt.verify(token, SECRET_KEY) as Payload
+            } catch {
+                return deny()
+            }
+
+            const user = await db.user.findUnique({
+                where: {
+                    id: Number(payload.sub),
+                },
+                select: userSelect,
             })
+            if (!user || user.role !== 'ADMIN') return deny()
+            if ((payload.tokenVersion ?? 0) !== user.tokenVersion) return deny()
+            req.user = user
+
+            pass()
         } catch (err) {
             return next(err)
         }
-
-        return response.ok ? next() : deny()
     }
 }

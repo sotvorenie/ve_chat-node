@@ -7,6 +7,11 @@ datasource db {
   provider = "postgresql"
 }
 
+enum UserRole {
+  USER
+  ADMIN
+}
+
 enum MessageRole {
   USER
   ASSISTANT
@@ -19,11 +24,12 @@ enum DocumentType {
 }
 
 model User {
-  id           Int    @id @default(autoincrement())
-  name         String @db.VarChar(20)
-  login        String @unique @db.VarChar(20)
-  password     String @db.VarChar(255)
-  tokenVersion Int    @default(0) @map("token_version")
+  id           Int      @id @default(autoincrement())
+  name         String   @db.VarChar(20)
+  login        String   @unique @db.VarChar(20)
+  password     String   @db.VarChar(255)
+  role         UserRole @default(USER)
+  tokenVersion Int      @default(0) @map("token_version")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -65,14 +71,15 @@ model Message {
 }
 
 model Document {
-  id       Int          @id @default(autoincrement())
-  filename String       @db.VarChar(255)
-  url      String       @unique
-  type     DocumentType
-  size     Int
+  id   Int          @id @default(autoincrement())
+  name String       @db.VarChar(50)
+  url  String       @unique
+  type DocumentType
+  size Int
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
+  @@index([createdAt])
   @@map("documents")
 }
