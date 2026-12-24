@@ -23,6 +23,13 @@ enum DocumentType {
   DOCX
 }
 
+enum DocumentStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
 model User {
   id           Int      @id @default(autoincrement())
   name         String   @db.VarChar(20)
@@ -71,11 +78,12 @@ model Message {
 }
 
 model Document {
-  id   Int          @id @default(autoincrement())
-  name String       @db.VarChar(50)
-  url  String       @unique
-  type DocumentType
-  size Int
+  id     Int            @id @default(autoincrement())
+  name   String         @db.VarChar(50)
+  url    String         @unique
+  type   DocumentType
+  size   Int
+  status DocumentStatus @default(PENDING)
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
