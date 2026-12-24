@@ -8,6 +8,7 @@ import {emptyDocumentException} from "@utils/httpExceptions.js";
 import {deletePath} from "@utils/deletePath.js";
 
 import {documentSelect} from "@selects/documentSelect.js";
+import {QdrantService} from "@services/rag/qdrantService.js";
 
 export const DocumentsService = {
     async getDocuments(
@@ -62,6 +63,7 @@ export const DocumentsService = {
                 },
             }),
             deletePath(documentPath),
+            QdrantService.deleteChunks(id),
         ])
     },
 }
