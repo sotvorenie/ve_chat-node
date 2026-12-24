@@ -1,4 +1,6 @@
 import {db} from "@/config/db.js";
+import type {DocumentWhereInput} from "@/generated/prisma/models/Document.js";
+import {DocumentStatus} from "@/generated/prisma/enums.js";
 
 import {getSkip} from "@utils/getSkip.js";
 import {formatPath} from "@utils/formatPath.js";
@@ -12,15 +14,20 @@ export const DocumentsService = {
     ) {
         const skip = getSkip(page, limit)
 
+        const where = {
+            status: DocumentStatus.COMPLETED,
+        } as DocumentWhereInput
+
         const [files, total] = await Promise.all([
             db.document.findMany({
+                where,
                 skip,
                 take: limit,
                 orderBy: {
                     createdAt: 'desc',
                 },
             }),
-            db.document.count(),
+            db.document.count({where}),
         ])
 
         return {
