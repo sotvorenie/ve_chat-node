@@ -28,10 +28,10 @@ uploadRouter.post(
         const files = uploaded?.files
         if (!files?.length) throw emptyFilesDataException
 
-        const urlArr = await UploadService.uploadFiles(files, name)
+        const newDocuments = await UploadService.uploadFiles(files, name)
 
         res.status(201).json({
-            data: urlArr,
+            data: newDocuments,
         })
     })
 )

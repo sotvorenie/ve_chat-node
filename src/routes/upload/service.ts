@@ -13,6 +13,8 @@ import {QdrantService} from "@services/rag/qdrantService.js";
 import {fileFormatException} from "@utils/httpExceptions.js";
 import {createUrl} from "@utils/createUrl.js";
 
+import {documentSelect} from "@selects/documentSelect.js";
+
 const EXT_TO_TYPE: Record<string, DocumentType> = {
     '.pdf': DocumentType.PDF,
     '.txt': DocumentType.TXT,
@@ -40,26 +42,24 @@ export const UploadService = {
             const url = createUrl(targetFilePath)
             const formattedName = name.trim()
 
-            let newDocumentData
+            let newDocument
             try {
 
                 await fs.rename(file.path, targetFilePath)
 
-                newDocumentData = await db.document.create({
+                newDocument = await db.document.create({
                     data: {
                         name: formattedName,
                         url,
                         type,
                         size: file.size,
                     },
-                    select: {
-                        id: true,
-                    },
+                    select: documentSelect,
                 })
 
                 await db.document.update({
                     where: {
-                        id: newDocumentData.id
+                        id: newDocument.id
                     },
                     data: {
                         status: DocumentStatus.PROCESSING,
@@ -75,24 +75,24 @@ export const UploadService = {
                     }
                 )
 
-                await QdrantService.saveChunks(newDocumentData.id, chunks, embeddings)
+                await QdrantService.saveChunks(newDocument.id, chunks, embeddings)
 
                 await db.document.update({
                     where: {
-                        id: newDocumentData.id
+                        id: newDocument.id
                     },
                     data: {
                         status: DocumentStatus.COMPLETED,
                     },
                 })
 
-                results.push(createUrl(targetFilePath))
+                results.push(newDocument)
             } catch (err) {
-                if (!newDocumentData?.id) throw err
+                if (!newDocument?.id) throw err
 
                 await db.document.update({
                     where: {
-                        id: newDocumentData.id
+                        id: newDocument.id
                     },
                     data: {
                         status: DocumentStatus.FAILED,

@@ -7,6 +7,8 @@ import {formatPath} from "@utils/formatPath.js";
 import {emptyDocumentException} from "@utils/httpExceptions.js";
 import {deletePath} from "@utils/deletePath.js";
 
+import {documentSelect} from "@selects/documentSelect.js";
+
 export const DocumentsService = {
     async getDocuments(
         page: number = 1,
@@ -26,6 +28,7 @@ export const DocumentsService = {
                 orderBy: {
                     createdAt: 'desc',
                 },
+                select: documentSelect
             }),
             db.document.count({where}),
         ])
