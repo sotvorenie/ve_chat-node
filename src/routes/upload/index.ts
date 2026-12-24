@@ -7,7 +7,7 @@ import {getAdmin} from "@middleware/auth.js";
 import {uploadStorage} from "@middleware/uploadStorage.js";
 import {asyncHandler} from "@middleware/asyncHandler.js";
 
-import {emptyFilesDataException} from "@utils/httpExceptions.js";
+import {emptyFileDataException} from "@utils/httpExceptions.js";
 
 import {nameSchema} from "@schemas/nameSchema.js";
 
@@ -17,21 +17,21 @@ uploadRouter.use(getAdmin())
 const upload = multer({storage: uploadStorage})
 
 uploadRouter.post(
-    '/documents',
+    '/document',
     upload.fields([
-        {name: 'files'},
+        {name: 'file', maxCount: 1},
     ]),
     asyncHandler(async (req: Request, res: Response) => {
         const {name} = nameSchema.parse(req.body)
 
         const uploaded = req.files as Record<string, Express.Multer.File[]> | undefined
-        const files = uploaded?.files
-        if (!files?.length) throw emptyFilesDataException
+        const file = uploaded?.file?.[0]
+        if (!file) throw emptyFileDataException
 
-        const newDocuments = await UploadService.uploadFiles(files, name)
+        const newDocument = await UploadService.uploadFile(file, name)
 
         res.status(201).json({
-            data: newDocuments,
+            data: newDocument,
         })
     })
 )

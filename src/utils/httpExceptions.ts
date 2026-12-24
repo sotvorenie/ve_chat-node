@@ -37,7 +37,7 @@ export const userException = HttpError(404, "Пользователь не на�
 
 // загрузка файлов
 export const fileFormatException = HttpError(400, "Неподдерживаемый формат файла");
-export const emptyFilesDataException = HttpError(400, "Неверные данные");
+export const emptyFileDataException = HttpError(400, "Неверные данные");
 
 // документы
 export const emptyDocumentException = HttpError(404, "Документ не найден");

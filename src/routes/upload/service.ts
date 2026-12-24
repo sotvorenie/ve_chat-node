@@ -22,86 +22,79 @@ const EXT_TO_TYPE: Record<string, DocumentType> = {
 }
 
 export const UploadService = {
-    async uploadFiles(
-        files: Express.Multer.File[],
+    async uploadFile(
+        file: Express.Multer.File,
         name: string,
     ) {
         await fs.mkdir(FILES_DIRECTORY, {recursive: true})
 
-        const prepared = files.flatMap(file => {
-            const ext = path.parse(file.filename).ext
-            const type = EXT_TO_TYPE[ext.toLowerCase()]
-            if (!type || !ALLOWED_FILE_SUFFIX.has(ext.toLowerCase())) return []
-            return [{ file, type }]
-        })
-        if (!prepared.length) throw fileFormatException
-
-        const results = []
-        for (const {file, type} of prepared) {
-            const targetFilePath = path.join(FILES_DIRECTORY, file.filename)
-            const url = createUrl(targetFilePath)
-            const formattedName = name.trim()
-
-            let newDocument
-            try {
-
-                await fs.rename(file.path, targetFilePath)
-
-                newDocument = await db.document.create({
-                    data: {
-                        name: formattedName,
-                        url,
-                        type,
-                        size: file.size,
-                    },
-                    select: documentSelect,
-                })
-
-                await db.document.update({
-                    where: {
-                        id: newDocument.id
-                    },
-                    data: {
-                        status: DocumentStatus.PROCESSING,
-                    },
-                })
-
-                const text = await parseDocument(targetFilePath)
-                const chunks = getTextChunks(text)
-                const embeddings = await EmbeddingsService.getEmbeddings(
-                    chunks,
-                    (progress) => {
-                        console.log(progress)
-                    }
-                )
-
-                await QdrantService.saveChunks(newDocument.id, chunks, embeddings)
-
-                await db.document.update({
-                    where: {
-                        id: newDocument.id
-                    },
-                    data: {
-                        status: DocumentStatus.COMPLETED,
-                    },
-                })
-
-                results.push(newDocument)
-            } catch (err) {
-                if (!newDocument?.id) throw err
-
-                await db.document.update({
-                    where: {
-                        id: newDocument.id
-                    },
-                    data: {
-                        status: DocumentStatus.FAILED,
-                    },
-                })
-                throw err
-            }
+        const ext = path.parse(file.filename).ext
+        const type = EXT_TO_TYPE[ext.toLowerCase()]
+        if (!type || !ALLOWED_FILE_SUFFIX.has(ext.toLowerCase())) {
+            throw fileFormatException
         }
 
-        return results
+        const targetFilePath = path.join(FILES_DIRECTORY, file.filename)
+        const url = createUrl(targetFilePath)
+        const formattedName = name.trim()
+
+        let newDocument
+        try {
+
+            await fs.rename(file.path, targetFilePath)
+
+            newDocument = await db.document.create({
+                data: {
+                    name: formattedName,
+                    url,
+                    type,
+                    size: file.size,
+                },
+                select: documentSelect,
+            })
+
+            await db.document.update({
+                where: {
+                    id: newDocument.id
+                },
+                data: {
+                    status: DocumentStatus.PROCESSING,
+                },
+            })
+
+            const text = await parseDocument(targetFilePath)
+            const chunks = getTextChunks(text)
+            const embeddings = await EmbeddingsService.getEmbeddings(
+                chunks,
+                (progress) => {
+                    console.log(progress)
+                }
+            )
+
+            await QdrantService.saveChunks(newDocument.id, chunks, embeddings)
+
+            await db.document.update({
+                where: {
+                    id: newDocument.id
+                },
+                data: {
+                    status: DocumentStatus.COMPLETED,
+                },
+            })
+
+            return newDocument
+        } catch (err) {
+            if (!newDocument?.id) throw err
+
+            await db.document.update({
+                where: {
+                    id: newDocument.id
+                },
+                data: {
+                    status: DocumentStatus.FAILED,
+                },
+            })
+            throw err
+        }
     },
 }
