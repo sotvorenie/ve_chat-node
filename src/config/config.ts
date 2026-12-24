@@ -5,4 +5,4 @@ export const TEMPORARY_DIRECTORY = path.join(BASE_STORAGE_DIR, 'temporary')
 
 export const FILES_DIRECTORY = path.join(BASE_STORAGE_DIR, 'files')
 
-export const ALLOWED_FILE_SUFFIX = new Set(['.pdf', '.docx'])
+export const ALLOWED_FILE_SUFFIX = new Set(['.pdf', '.docx', '.txt'])

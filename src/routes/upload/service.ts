@@ -29,7 +29,7 @@ export const UploadService = {
         })
         if (!prepared.length) throw fileFormatException
 
-        return await Promise.all(prepared.map(async ({file, type}) => {
+        return Promise.all(prepared.map(async ({file, type}) => {
             const targetFilePath = path.join(FILES_DIRECTORY, file.filename)
             const url = createUrl(targetFilePath)
             const formattedName = name.trim()

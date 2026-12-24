@@ -41,3 +41,10 @@ export const emptyFilesDataException = HttpError(400, "Неверные данн
 
 // документы
 export const emptyDocumentException = HttpError(404, "Документ не найден");
+
+//embedding
+export const embeddingApiException = HttpError(502, "Ошибка при обращении к AI-сервису");
+export const embeddingResponseException = HttpError(502, "AI-сервис вернул некорректный ответ");
+
+//qdrant
+export const chunksEmbeddingsMismatchException = HttpError(400, "Количество chunks не совпадает с количеством embeddings", "CHUNKS_EMBEDDINGS_MISMATCH",);

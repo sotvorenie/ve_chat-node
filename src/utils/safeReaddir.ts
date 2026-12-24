@@ -4,7 +4,7 @@ export const safeReaddir = async (
     path: string,
 ) => {
     try {
-        return await fs.readdir(path, {withFileTypes: true})
+        return fs.readdir(path, {withFileTypes: true})
     } catch {
         return []
     }
