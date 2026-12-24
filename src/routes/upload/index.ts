@@ -17,7 +17,7 @@ uploadRouter.use(getAdmin())
 const upload = multer({storage: uploadStorage})
 
 uploadRouter.post(
-    '/',
+    '/documents',
     upload.fields([
         {name: 'files'},
     ]),

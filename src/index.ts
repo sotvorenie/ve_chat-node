@@ -8,6 +8,8 @@ import {initQdrant} from "@/config/qdrant.js";
 
 import {testRouter} from "@routes/test.js";
 import {authRouter} from "@routes/auth/index.js";
+import {documentsRouter} from "@routes/documents/index.js";
+import {uploadRouter} from "@routes/upload/index.js";
 
 import {abortedException} from "@utils/httpExceptions.js";
 
@@ -35,6 +37,8 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 
 app.use('/api', testRouter)
 app.use('/api/auth', authRouter)
+app.use('/api/documents', documentsRouter)
+app.use('/api/upload', uploadRouter)
 
 await initQdrant()
 
