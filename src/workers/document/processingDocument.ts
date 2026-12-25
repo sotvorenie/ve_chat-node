@@ -6,10 +6,10 @@ import { FILES_DIRECTORY } from "@/config/config.js";
 
 import {formatPath} from "@utils/formatPath.js";
 
-import { parseDocument } from "@services/rag/documentParseService.js";
-import { getTextChunks } from "@services/rag/textChunkService.js";
-import { EmbeddingsService } from "@services/rag/embeddingsService.js";
-import { QdrantService } from "@services/rag/qdrantService.js";
+import { parseDocument } from "@services/rag/DocumentParseService.js";
+import { getTextChunks } from "@services/rag/TextChunkService.js";
+import { EmbeddingsService } from "@services/rag/EmbeddingsService.js";
+import { QdrantService } from "@services/rag/QdrantService.js";
 
 type DocumentStage = 'PARSING' | 'CHUNKING' | 'EMBEDDING' | 'SAVING';
 

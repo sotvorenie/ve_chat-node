@@ -11,7 +11,7 @@ import {deletePath} from "@utils/deletePath.js";
 
 import type {Filters} from "@routes/documents/schemas.js";
 
-import {QdrantService} from "@services/rag/qdrantService.js";
+import {QdrantService} from "@services/rag/QdrantService.js";
 
 import {documentSelect} from "@selects/documentSelect.js";
 
@@ -102,7 +102,7 @@ export const DocumentsService = {
         })
     },
 
-    async getDocument(
+    async getDocumentInfoForDownload(
         id: number,
     ) {
         const document = await db.document.findUnique({

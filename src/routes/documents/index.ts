@@ -128,7 +128,7 @@ documentsRouter.patch('/:id/name', getAdmin(), asyncHandler(async (req: Request,
 documentsRouter.get('/:id/download', asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
     const { id } = idSchema.parse(req.params)
 
-    const {fileName, filePath, fileSize} = await DocumentsService.getDocument(id)
+    const {fileName, filePath, fileSize} = await DocumentsService.getDocumentInfoForDownload(id)
 
     res.setHeader("Content-Type", "application/octet-stream")
     res.setHeader("Content-Length", fileSize)
