@@ -1,4 +1,5 @@
-import {Router, type Request, type Response} from "express";
+import {Router, type Request, type Response, type NextFunction} from "express";
+import fs from "node:fs";
 import {db} from "@/config/db.js";
 import {DocumentStatus} from "@/generated/prisma/enums.js";
 
@@ -122,4 +123,29 @@ documentsRouter.patch('/:id/name', getAdmin(), asyncHandler(async (req: Request,
     await DocumentsService.updateName(id, name)
 
     successResponse(res)
+}))
+
+documentsRouter.get('/:id/download', asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
+    const { id } = idSchema.parse(req.params)
+
+    const {fileName, filePath, fileSize} = await DocumentsService.getDocument(id)
+
+    res.setHeader("Content-Type", "application/octet-stream")
+    res.setHeader("Content-Length", fileSize)
+    res.setHeader(
+        "Content-Disposition",
+        `attachment; filename*=UTF-8''${encodeURIComponent(fileName)}`
+    )
+
+    const stream = fs.createReadStream(filePath)
+
+    stream.on("error", err => {
+        if (!res.headersSent) {
+            next(err)
+        } else {
+            res.destroy(err)
+        }
+    })
+
+    stream.pipe(res)
 }))

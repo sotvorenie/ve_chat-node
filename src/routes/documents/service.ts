@@ -101,4 +101,27 @@ export const DocumentsService = {
             },
         })
     },
+
+    async getDocument(
+        id: number,
+    ) {
+        const document = await db.document.findUnique({
+            where: {
+                id,
+            },
+            select: {
+                name: true,
+                type: true,
+                url: true,
+                size: true,
+            },
+        })
+        if (!document) throw emptyDocumentException
+
+        return {
+            fileName: `${document.name}.${document.type.toLowerCase()}`,
+            filePath: formatPath(document.url),
+            fileSize: document.size,
+        }
+    }
 }
