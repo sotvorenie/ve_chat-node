@@ -10,6 +10,7 @@ import {testRouter} from "@routes/test.js";
 import {authRouter} from "@routes/auth/index.js";
 import {documentsRouter} from "@routes/documents/index.js";
 import {uploadRouter} from "@routes/upload/index.js";
+import {chatsRouter} from "@routes/chats/index.js";
 
 import {abortedException} from "@utils/httpExceptions.js";
 
@@ -41,9 +42,10 @@ app.use('/api', testRouter)
 app.use('/api/auth', authRouter)
 app.use('/api/documents', documentsRouter)
 app.use('/api/upload', uploadRouter)
+app.use('/api/chats', chatsRouter)
 
 await initQdrant()
-await DocumentEventsService.start()
+DocumentEventsService.start()
 
 app.listen(Number(PORT), '0.0.0.0', () => {
     console.log(`Сервер запущен на порту ${PORT}`)

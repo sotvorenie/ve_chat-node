@@ -47,4 +47,7 @@ export const embeddingApiException = HttpError(502, "Ошибка при обр�
 export const embeddingResponseException = HttpError(502, "AI-сервис вернул некорректный ответ");
 
 //qdrant
-export const chunksEmbeddingsMismatchException = HttpError(400, "Количество chunks не совпадает с количеством embeddings", "CHUNKS_EMBEDDINGS_MISMATCH",);
+export const chunksEmbeddingsMismatchException = HttpError(400, "Количество chunks не совпадает с количеством embeddings", "CHUNKS_EMBEDDINGS_MISMATCH");
+
+//чат
+export const emptyChatTitleException = HttpError(500, "Не удалось сгенерировать название чата");
