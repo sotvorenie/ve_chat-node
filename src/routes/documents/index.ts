@@ -17,6 +17,7 @@ import {DocumentEventsService} from "@services/DocumentEventService.js";
 
 import {pageLimitSchema} from "@schemas/pageLimitSchema.js";
 import {idSchema} from "@schemas/idSchema.js";
+import {nameSchema} from "@schemas/nameSchema.js";
 
 import {successResponse} from "@responses/successResponse.js";
 
@@ -112,4 +113,13 @@ documentsRouter.delete('/:id', getAdmin(), asyncHandler(async (req: Request, res
     await DocumentsService.deleteDocument(id)
 
     return successResponse(res)
+}))
+
+documentsRouter.patch('/:id/name', getAdmin(), asyncHandler(async (req: Request, res: Response) => {
+    const {id} = idSchema.parse(req.params)
+    const {name} = nameSchema.parse(req.body)
+
+    await DocumentsService.updateName(id, name)
+
+    successResponse(res)
 }))

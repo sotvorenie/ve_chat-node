@@ -87,4 +87,18 @@ export const DocumentsService = {
             QdrantService.deleteChunks(id),
         ])
     },
+
+    async updateName(
+        id: number,
+        name: string,
+    ) {
+        await db.document.update({
+            where: {
+                id,
+            },
+            data: {
+                name,
+            },
+        })
+    },
 }
