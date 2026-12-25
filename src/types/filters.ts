@@ -1,0 +1,1 @@
+export type SortBy = 'old' | 'new' | 'heavy' | 'light'

@@ -4,10 +4,11 @@ import {DocumentStatus} from "@/generated/prisma/enums.js";
 
 import type {DocumentEvent} from "@/types/document.js";
 
-import {DocumentsService} from "@routes/documents/service.js";
-
 import {getHasMore} from "@utils/getHasMore.js";
 import {emptyDocumentException} from "@utils/httpExceptions.js";
+
+import {DocumentsService} from "@routes/documents/service.js";
+import {filtersSchema} from "@routes/documents/schemas.js";
 
 import {asyncHandler} from "@middleware/asyncHandler.js";
 import {getAdmin} from "@middleware/auth.js";
@@ -22,9 +23,17 @@ import {successResponse} from "@responses/successResponse.js";
 export const documentsRouter = Router();
 
 documentsRouter.get('/', asyncHandler(async (req: Request, res: Response) => {
-    const {page, limit} = pageLimitSchema.parse(req.query)
+    const {page, limit, search, type, sort_by} = pageLimitSchema.extend(filtersSchema.shape).parse(req.query)
 
-    const {data, total, skip} = await DocumentsService.getDocuments(page, limit)
+    const {data, total, skip} = await DocumentsService.getDocuments(
+        page,
+        limit,
+        {
+            search,
+            type,
+            sort_by,
+        },
+    )
 
     res.json({
         data,
