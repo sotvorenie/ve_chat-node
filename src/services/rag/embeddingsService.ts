@@ -54,24 +54,12 @@ export const EmbeddingsService = {
 
     async getEmbeddings(
       chunks: TextChunk[],
-      onProgress?: (progress: {
-          completed: number,
-          total: number,
-          percent: number,
-      }) => void,
     ) {
         const embeddings: number[][] = []
 
         for (let i = 0; i < chunks.length; i++) {
             const embedding = await this.getEmbedding(chunks[i]!.text)
-
             embeddings.push(embedding)
-
-            onProgress?.({
-                completed: i + 1,
-                total: chunks.length,
-                percent: Math.round(((i + 1) / chunks.length) * 100),
-            })
         }
 
         return embeddings

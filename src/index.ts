@@ -13,6 +13,8 @@ import {uploadRouter} from "@routes/upload/index.js";
 
 import {abortedException} from "@utils/httpExceptions.js";
 
+import {DocumentEventsService} from "@services/DocumentEventService.js";
+
 const app = express();
 const PORT = process.env.PORT;
 
@@ -41,6 +43,7 @@ app.use('/api/documents', documentsRouter)
 app.use('/api/upload', uploadRouter)
 
 await initQdrant()
+await DocumentEventsService.start()
 
 app.listen(Number(PORT), '0.0.0.0', () => {
     console.log(`Сервер запущен на порту ${PORT}`)

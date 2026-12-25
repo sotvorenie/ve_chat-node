@@ -5,11 +5,6 @@ import {DocumentStatus, DocumentType} from "@/generated/prisma/enums.js";
 
 import {ALLOWED_FILE_SUFFIX, FILES_DIRECTORY} from "@/config/config.js";
 
-import {parseDocument} from "@services/rag/documentParseService.js";
-import {getTextChunks} from "@services/rag/textChunkService.js";
-import {EmbeddingsService,} from "@services/rag/embeddingsService.js";
-import {QdrantService} from "@services/rag/qdrantService.js";
-
 import {fileFormatException} from "@utils/httpExceptions.js";
 import {createUrl} from "@utils/createUrl.js";
 
@@ -53,35 +48,7 @@ export const UploadService = {
                 select: documentSelect,
             })
 
-            await db.document.update({
-                where: {
-                    id: newDocument.id
-                },
-                data: {
-                    status: DocumentStatus.PROCESSING,
-                },
-            })
-
-            const text = await parseDocument(targetFilePath)
-            const chunks = getTextChunks(text)
-            const embeddings = await EmbeddingsService.getEmbeddings(
-                chunks,
-                (progress) => {
-                    console.log(progress)
-                }
-            )
-
-            await QdrantService.saveChunks(newDocument.id, chunks, embeddings)
-
-            await db.document.update({
-                where: {
-                    id: newDocument.id
-                },
-                data: {
-                    status: DocumentStatus.COMPLETED,
-                },
-            })
-
+            await db.$executeRaw`SELECT pg_notify('documents_pending', ${String(newDocument.id)})`
             return newDocument
         } catch (err) {
             if (!newDocument?.id) throw err

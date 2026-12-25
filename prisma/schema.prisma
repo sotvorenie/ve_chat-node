@@ -85,6 +85,9 @@ model Document {
   size   Int
   status DocumentStatus @default(PENDING)
 
+  stage String?
+  error String?
+
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
