@@ -1,7 +1,7 @@
 import {Router, type Request, type Response} from "express";
 
 import {ChatsService} from "@routes/chats/service.js";
-import {messageSchema} from "@routes/chats/schemas.js";
+import {messageSchema, searchSchema} from "@routes/chats/schemas.js";
 
 import {asyncHandler} from "@middleware/asyncHandler.js";
 import {getUser} from "@middleware/auth.js";
@@ -14,13 +14,14 @@ import {successResponse} from "@responses/successResponse.js";
 export const chatsRouter = Router();
 
 chatsRouter.get('/', getUser(), asyncHandler(async (req: Request, res: Response) => {
-    const {page, limit} = pageLimitSchema.parse(req.query)
+    const {page, limit, search} = pageLimitSchema.extend(searchSchema.shape).parse(req.query)
     const userId = req.user!.id
 
     const {chats, total, hasMore} = await ChatsService.getChats(
         userId,
         page,
         limit,
+        search,
     )
 
     res.json({

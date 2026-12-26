@@ -15,11 +15,18 @@ export const ChatsService = {
         userId: number,
         page: number = 1,
         limit: number = 21,
+        search?: string,
     ) {
         const skip = getSkip(page, limit)
 
         const where = {
             userId,
+            ...(search && {
+                title: {
+                    contains: search,
+                    mode: 'insensitive' as const,
+                },
+            })
         } as ChatWhereInput
 
         const [chats, total] = await Promise.all([
